@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOME SHELTER</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #crtOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 600;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            opacity: 0.5;
+        }
+        
+        #crtOverlay::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                ellipse at center,
+                transparent 0%,
+                rgba(0, 0, 0, 0.1) 100%
+            );
+            pointer-events: none;
+        }
+        
+        #crtOverlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.1) 0%,
+                transparent 50%,
+                rgba(0, 0, 0, 0.1) 100%
+            );
+            pointer-events: none;
+        }
+        
+        #weatherOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 300;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        #staminaBar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            height: 45px;
+            border: 4px solid black;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            display: none;
+        }
+        
+        #staminaFill {
+            width: 100%;
+            height: 100%;
+            background: blue;
+            transition: width 0.1s linear;
+        }
+        
+        #gameOverScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgb(0, 0, 0);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            pointer-events: auto;
+        }
+        
+        #gameOverText {
+            color: red;
+            font-size: 72px;
+            font-weight: bold;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        
+        #survivedScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgb(0, 0, 0);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            pointer-events: auto;
+        }
+        
+        #survivedText {
+            color: green;
+            font-size: 72px;
+            font-weight: bold;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        
+        #survivedDeerCount {
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            margin-top: 20px;
+        }
+        
+        #mainMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 400;
+            pointer-events: auto;
+        }
+        
+        #menuHouseCanvas {
+            width: 450px;
+            height: 450px;
+            margin-bottom: -150px;
+            pointer-events: none;
+        }
+        
+        #gameTitle {
+            color: white;
+            font-size: 96px;
+            font-weight: bold;
+            margin-bottom: 60px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .menuButton {
+            background: white;
+            color: black;
+            border: 3px solid black;
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            font-family: Arial, sans-serif;
+            min-width: 200px;
+        }
+        
+        .menuButton:hover {
+            background: #e0e0e0;
+        }
+        
+        #watermark {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            z-index: 500;
+            pointer-events: none;
+        }
+        
+        #optionsMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 450;
+            pointer-events: auto;
+        }
+        
+        #optionsTitle {
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .optionsRow {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: white;
+            font-size: 20px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .optionsRow label {
+            margin-right: 20px;
+            min-width: 100px;
+        }
+        
+        #volumeSlider {
+            width: 300px;
+            height: 8px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        #volumeSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        #volumeSlider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: white;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer"></div>
+    <div id="crtOverlay"></div>
+    <div id="weatherOverlay"></div>
+    <div id="staminaBar">
+        <div id="staminaFill"></div>
+    </div>
+    <div id="gameOverScreen">
+        <div id="gameOverText">YOU DIED</div>
+    </div>
+    <div id="survivedScreen">
+        <div id="survivedText">YOU SURVIVED</div>
+        <div id="survivedDeerCount">0 / 6 Deer Saved</div>
+    </div>
+    <div id="mainMenu">
+        <canvas id="menuHouseCanvas"></canvas>
+        <div id="gameTitle">HOME SHELTER</div>
+        <button class="menuButton" id="playButton">PLAY</button>
+        <button class="menuButton" id="optionsButton">OPTIONS</button>
+    </div>
+    <div id="optionsMenu">
+        <div id="optionsTitle">OPTIONS</div>
+        <div class="optionsRow">
+            <label>Volume:</label>
+            <input type="range" id="volumeSlider" min="0" max="100" value="50">
+            <span id="volumeValue">50%</span>
+        </div>
+        <button class="menuButton" id="backButton">BACK</button>
+    </div>
+    <div id="watermark">@Dayshower 2025</div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+
